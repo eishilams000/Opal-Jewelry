@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opal & Jewelry - Login</title>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a12;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ===== ANIMATED BACKGROUND GEMS ===== */
+        .gems-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .gem {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.15;
+            filter: blur(40px);
+            animation: floatGem 12s ease-in-out infinite;
+        }
+
+        .gem:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, #9b59b6, #8e44ad);
+            top: -50px;
+            left: -80px;
+            animation-delay: 0s;
+        }
+
+        .gem:nth-child(2) {
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, #3498db, #2980b9);
+            bottom: -40px;
+            right: -60px;
+            animation-delay: -3s;
+        }
+
+        .gem:nth-child(3) {
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, #e74c3c, #c0392b);
+            top: 40%;
+            right: -30px;
+            animation-delay: -6s;
+        }
+
+        .gem:nth-child(4) {
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, #f39c12, #d35400);
+            bottom: 20%;
+            left: -40px;
+            animation-delay: -9s;
+        }
+
+        .gem:nth-child(5) {
+            width: 220px;
+            height: 220px;
+            background: radial-gradient(circle, #1abc9c, #16a085);
+            top: 10%;
+            left: 40%;
+            animation-delay: -2s;
+        }
+
+        @keyframes floatGem {
+            0%, 100% {
+                transform: translateY(0px) scale(1) rotate(0deg);
+            }
+            33% {
+                transform: translateY(-30px) scale(1.05) rotate(5deg);
+            }
+            66% {
+                transform: translateY(20px) scale(0.95) rotate(-3deg);
+            }
+        }
+
+        /* ===== OPAL OVERLAY SHIMMER ===== */
+        .opal-shimmer {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.03) 25%,
+                rgba(255, 255, 255, 0.06) 50%,
+                rgba(255, 255, 255, 0.03) 75%,
+                transparent 100%
+            );
+            animation: shimmer 8s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(50%); }
+        }
+
+        /* ===== SPARKLE PARTICLES ===== */
+        .sparkle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            animation: sparkleAnim 3s ease-in-out infinite;
+            opacity: 0;
+        }
+
+        @keyframes sparkleAnim {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            50% {
+                opacity: 0.8;
+                transform: scale(1);
+            }
+        }
+
+        /* ===== MAIN CARD ===== */
+        .login-card {
+            position: relative;
+            z-index: 10;
+            width: 420px;
+            max-width: 92vw;
+            padding: 48px 40px 44px;
+            background: rgba(18, 18, 30, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow:
+                0 25px 60px rgba(0, 0, 0, 0.6),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .login-card:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 30px 70px rgba(0, 0, 0, 0.7),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* ===== LOGO / BRAND ===== */
+        .brand {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .brand-icon {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, #f39c12, #e74c3c, #9b59b6, #3498db);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            animation: opalGlow 3s ease-in-out infinite;
+            position: relative;
+        }
+
+        .brand-icon::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f39c12, #e74c3c, #9b59b6, #3498db);
+            z-index: -1;
+            filter: blur(12px);
+            opacity: 0.4;
+            animation: opalGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes opalGlow {
+            0%, 100% {
+                background: linear-gradient(135deg, #f39c12, #e74c3c, #9b59b6, #3498db);
+            }
+            25% {
+                background: linear-gradient(135deg, #3498db, #9b59b6, #e74c3c, #f39c12);
+            }
+            50% {
+                background: linear-gradient(135deg, #9b59b6, #3498db, #f39c12, #e74c3c);
+            }
+            75% {
+                background: linear-gradient(135deg, #e74c3c, #f39c12, #3498db, #9b59b6);
+            }
+        }
+
+        .brand-icon .icon-text {
+            font-size: 30px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .brand h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f5d6a8, #f39c12, #e8b87a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .brand .subtitle {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 6px;
+            font-weight: 300;
+        }
+
+        /* ===== FORM ===== */
+        .form-group {
+            margin-bottom: 22px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .form-group.focused label {
+            color: #f39c12;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper .input-icon {
+            position: absolute;
+            left: 16px;
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 18px;
+            transition: color 0.3s ease;
+            pointer-events: none;
+        }
+
+        .form-group.focused .input-icon {
+            color: #f39c12;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 16px 14px 48px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.35s ease;
+        }
+
+        .input-wrapper input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+            font-weight: 300;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #f39c12;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.08);
+        }
+
+        .input-wrapper input:focus ~ .input-border {
+            transform: scaleX(1);
+        }
+
+        .input-border {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) scaleX(0);
+            width: 80%;
+            height: 2px;
+            background: linear-gradient(90deg, #f39c12, #e74c3c);
+            border-radius: 2px;
+            transition: transform 0.4s ease;
+            pointer-events: none;
+        }
+
+        /* ===== PASSWORD TOGGLE ===== */
+        .toggle-password {
+            position: absolute;
+            right: 14px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.25);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px;
+            transition: color 0.3s ease;
+            line-height: 1;
+        }
+
+        .toggle-password:hover {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* ===== OPTIONS ===== */
+        .form-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 13px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            user-select: none;
+        }
+
+        .remember-me:hover {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .remember-me input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.03);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .remember-me input[type="checkbox"]:checked {
+            background: linear-gradient(135deg, #f39c12, #e74c3c);
+            border-color: transparent;
+        }
+
+        .remember-me input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .forgot-link {
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 13px;
+            text-decoration: none;
+            transition: color 0.3s ease;
+            border-bottom: 1px solid transparent;
+        }
+
+        .forgot-link:hover {
+            color: #f39c12;
+            border-bottom-color: #f39c12;
+        }
+
+        /* ===== BUTTON ===== */
+        .btn-login {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(135deg, #f39c12, #e74c3c);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn-login:hover::before {
+            left: 100%;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(243, 156, 18, 0.3);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .btn-login .btn-text {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-login.loading .btn-text {
+            opacity: 0;
+        }
+
+        .btn-login .spinner {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            z-index: 2;
+        }
+
+        .btn-login.loading .spinner {
+            display: block;
+        }
+
+        @keyframes spin {
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* ===== MESSAGE ===== */
+        .message {
+            margin-top: 20px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            text-align: center;
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+        }
+
+        .message.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .message.error {
+            background: rgba(231, 76, 60, 0.12);
+            border: 1px solid rgba(231, 76, 60, 0.25);
+            color: #e74c3c;
+        }
+
+        .message.success {
+            background: rgba(26, 188, 156, 0.12);
+            border: 1px solid rgba(26, 188, 156, 0.25);
+            color: #1abc9c;
+        }
+
+        /* ===== TOGGLE LOGIN/REGISTER ===== */
+        .auth-toggle {
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.35);
+            font-size: 13px;
+        }
+
+        .auth-toggle a {
+            color: #f39c12;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .auth-toggle a:hover {
+            color: #e74c3c;
+            text-decoration: underline;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer-text {
+            text-align: center;
+            margin-top: 24px;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 36px 24px 32px;
+            }
+            .brand h1 {
+                font-size: 24px;
+            }
+            .brand-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 26px;
+            }
+            .brand-icon .icon-text {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ANIMATED BACKGROUND ===== -->
+    <div class="gems-container">
+        <div class="gem"></div>
+        <div class="gem"></div>
+        <div class="gem"></div>
+        <div class="gem"></div>
+        <div class="gem"></div>
+    </div>
+    <div class="opal-shimmer"></div>
+
+    <!-- ===== SPARKLES (generated by JS) ===== -->
+
+    <!-- ===== LOGIN CARD ===== -->
+    <div class="login-card" id="loginCard">
+
+        <!-- Brand -->
+        <div class="brand">
+            <div class="brand-icon">
+                <span class="icon-text">💎</span>
+            </div>
+            <h1>Opal & Jewelry</h1>
+            <p class="subtitle" id="formSubtitle">Acesse sua conta</p>
+        </div>
+
+        <!-- ===== LOGIN / REGISTER FORM ===== -->
+        <div id="authFormContainer">
+            <form id="loginForm" autocomplete="off">
+
+            <!-- User -->
+            <div class="form-group" id="userGroup">
+                <label for="usuario">Usuário</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">👤</span>
+                    <input
+                        type="text"
+                        id="usuario"
+                        name="usuario"
+                        placeholder="Digite seu usuário"
+                        autocomplete="username"
+                        required
+                    />
+                    <span class="input-border"></span>
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="form-group" id="passGroup">
+                <label for="senha">Senha</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔒</span>
+                    <input
+                        type="password"
+                        id="senha"
+                        name="senha"
+                        placeholder="Digite sua senha"
+                        autocomplete="current-password"
+                        required
+                    />
+                    <button type="button" class="toggle-password" id="togglePass" aria-label="Mostrar senha">👁️</button>
+                    <span class="input-border"></span>
+                </div>
+            </div>
+
+            <!-- Confirm Password (only for register) -->
+            <div class="form-group" id="confirmGroup" style="display:none;">
+                <label for="confirmSenha">Confirmar Senha</label>
+                <div class="input-wrapper">
+                    <span class="input-icon">🔐</span>
+                    <input
+                        type="password"
+                        id="confirmSenha"
+                        placeholder="Confirme sua senha"
+                        autocomplete="off"
+                    />
+                    <span class="input-border"></span>
+                </div>
+            </div>
+
+            <!-- Options (only for login) -->
+            <div class="form-options" id="formOptions">
+                <label class="remember-me">
+                    <input type="checkbox" id="remember" />
+                    Lembrar-me
+                </label>
+                <a href="#" class="forgot-link" id="forgotLink">Esqueceu a senha?</a>
+            </div>
+
+            <!-- Button -->
+            <button type="submit" class="btn-login" id="btnLogin">
+                <span class="btn-text" id="btnText">Entrar</span>
+                <span class="spinner"></span>
+            </button>
+
+            </form>
+
+            <!-- Toggle Login/Register -->
+            <div class="auth-toggle">
+                <span id="toggleText">Não tem uma conta?</span>
+                <a id="toggleAuthMode">Cadastre-se</a>
+            </div>
+        </div>
+
+        <!-- Message -->
+        <div class="message" id="message"></div>
+
+        <p class="footer-text">✦ Opal & Jewelry — Desde 2024 ✦</p>
+
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ===== LIMPA DADOS DE AUTENTICAÇÃO EXISTENTES =====
+            // Remove qualquer usuário/sessão já existente no localStorage
+            localStorage.removeItem('opal_auth_user');
+            localStorage.removeItem('opal_auth_logged');
+            localStorage.removeItem('opal_users');
+            localStorage.removeItem('opal_remember');
+            localStorage.removeItem('opal_user');
+
+            // ===== CREATE SPARKLE PARTICLES =====
+            const sparkleCount = 30;
+            const container = document.body;
+            for (let i = 0; i < sparkleCount; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.animationDelay = (Math.random() * 5) + 's';
+                sparkle.style.animationDuration = (2 + Math.random() * 3) + 's';
+                sparkle.style.width = sparkle.style.height = (2 + Math.random() * 4) + 'px';
+                container.appendChild(sparkle);
+            }
+
+            // ===== DOM REFS =====
+            const form = document.getElementById('loginForm');
+            const userInput = document.getElementById('usuario');
+            const passInput = document.getElementById('senha');
+            const confirmInput = document.getElementById('confirmSenha');
+            const userGroup = document.getElementById('userGroup');
+            const passGroup = document.getElementById('passGroup');
+            const confirmGroup = document.getElementById('confirmGroup');
+            const togglePass = document.getElementById('togglePass');
+            const btnLogin = document.getElementById('btnLogin');
+            const btnText = document.getElementById('btnText');
+            const messageEl = document.getElementById('message');
+            const rememberChk = document.getElementById('remember');
+            const formOptions = document.getElementById('formOptions');
+            const forgotLink = document.getElementById('forgotLink');
+            const toggleAuthMode = document.getElementById('toggleAuthMode');
+            const toggleText = document.getElementById('toggleText');
+            const formSubtitle = document.getElementById('formSubtitle');
+            const authFormContainer = document.getElementById('authFormContainer');
+
+            let isRegisterMode = false;
+
+            // ===== FOCUS ANIMATIONS =====
+            userInput.addEventListener('focus', () => userGroup.classList.add('focused'));
+            userInput.addEventListener('blur', () => {
+                if (!userInput.value) userGroup.classList.remove('focused');
+            });
+            passInput.addEventListener('focus', () => passGroup.classList.add('focused'));
+            passInput.addEventListener('blur', () => {
+                if (!passInput.value) passGroup.classList.remove('focused');
+            });
+            confirmInput.addEventListener('focus', () => confirmGroup.classList.add('focused'));
+            confirmInput.addEventListener('blur', () => {
+                if (!confirmInput.value) confirmGroup.classList.remove('focused');
+            });
+
+            if (userInput.value) userGroup.classList.add('focused');
+            if (passInput.value) passGroup.classList.add('focused');
+            if (confirmInput.value) confirmGroup.classList.add('focused');
+
+            // ===== PASSWORD TOGGLE =====
+            let passVisible = false;
+            togglePass.addEventListener('click', function() {
+                passVisible = !passVisible;
+                passInput.type = passVisible ? 'text' : 'password';
+                this.textContent = passVisible ? '🙈' : '👁️';
+            });
+
+            // ===== TOGGLE LOGIN / REGISTER =====
+            toggleAuthMode.addEventListener('click', function(e) {
+                e.preventDefault();
+                isRegisterMode = !isRegisterMode;
+
+                if (isRegisterMode) {
+                    formSubtitle.textContent = 'Crie sua conta';
+                    btnText.textContent = 'Cadastrar';
+                    toggleText.textContent = 'Já tem uma conta?';
+                    toggleAuthMode.textContent = 'Faça login';
+                    confirmGroup.style.display = 'block';
+                    formOptions.style.display = 'none';
+                } else {
+                    formSubtitle.textContent = 'Acesse sua conta';
+                    btnText.textContent = 'Entrar';
+                    toggleText.textContent = 'Não tem uma conta?';
+                    toggleAuthMode.textContent = 'Cadastre-se';
+                    confirmGroup.style.display = 'none';
+                    formOptions.style.display = 'flex';
+                }
+
+                userInput.value = '';
+                passInput.value = '';
+                confirmInput.value = '';
+                userGroup.classList.remove('focused');
+                passGroup.classList.remove('focused');
+                confirmGroup.classList.remove('focused');
+                hideMessage();
+            });
+
+            // ===== SHOW / HIDE MESSAGE =====
+            function showMessage(text, type) {
+                messageEl.textContent = text;
+                messageEl.className = 'message show ' + type;
+                clearTimeout(messageEl._hideTimer);
+                messageEl._hideTimer = setTimeout(() => {
+                    messageEl.classList.remove('show');
+                }, 5000);
+            }
+
+            function hideMessage() {
+                messageEl.classList.remove('show');
+                clearTimeout(messageEl._hideTimer);
+            }
+
+            // ===== LOADING STATE =====
+            function setLoading(loading) {
+                if (loading) {
+                    btnLogin.classList.add('loading');
+                    btnLogin.disabled = true;
+                } else {
+                    btnLogin.classList.remove('loading');
+                    btnLogin.disabled = false;
+                }
+            }
+
+            // ===== SHAKE CARD ON ERROR =====
+            function shakeCard() {
+                const card = document.getElementById('loginCard');
+                card.style.animation = 'none';
+                void card.offsetHeight;
+                card.style.animation = 'shake 0.4s ease';
+                setTimeout(() => { card.style.animation = ''; }, 500);
+            }
+
+            // ===== LOCAL STORAGE AUTH (sem servidor) =====
+            // Chave onde os usuários são armazenados
+            const USERS_KEY = 'opal_users';
+
+            // Obtém a lista de usuários do localStorage
+            function getUsers() {
+                try {
+                    const raw = localStorage.getItem(USERS_KEY);
+                    return raw ? JSON.parse(raw) : {};
+                } catch (e) {
+                    return {};
+                }
+            }
+
+            // Salva a lista de usuários no localStorage
+            function saveUsers(users) {
+                localStorage.setItem(USERS_KEY, JSON.stringify(users));
+            }
+
+            // ===== REDIRECT TO STORE AFTER LOGIN =====
+            function redirectToStore(username) {
+                // Salva autenticação no localStorage para compartilhar com a loja
+                localStorage.setItem('opal_auth_user', username);
+                localStorage.setItem('opal_auth_logged', 'true');
+                // Redireciona para a página principal da loja
+                window.location.href = 'opal&jewelry.html';
+            }
+
+            // ===== FORM SUBMIT =====
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const usuario = userInput.value.trim().toLowerCase();
+                const senha = passInput.value.trim();
+
+                if (!usuario || !senha) {
+                    showMessage('Preencha todos os campos.', 'error');
+                    return;
+                }
+
+                if (senha.length < 4) {
+                    showMessage('A senha deve ter pelo menos 4 caracteres.', 'error');
+                    return;
+                }
+
+                if (isRegisterMode) {
+                    const confirmSenha = confirmInput.value.trim();
+                    if (senha !== confirmSenha) {
+                        showMessage('As senhas não conferem.', 'error');
+                        return;
+                    }
+                    if (usuario.length < 3) {
+                        showMessage('O usuário deve ter pelo menos 3 caracteres.', 'error');
+                        return;
+                    }
+                    if (!/^[a-zA-Z0-9]+$/.test(usuario)) {
+                        showMessage('O usuário deve conter apenas letras e números.', 'error');
+                        return;
+                    }
+                }
+
+                setLoading(true);
+                hideMessage();
+
+                // Simula um pequeno atraso para dar feedback visual
+                setTimeout(() => {
+                    const users = getUsers();
+
+                    if (isRegisterMode) {
+                        // ===== REGISTRO =====
+                        if (users[usuario]) {
+                            setLoading(false);
+                            showMessage('Este usuário já existe.', 'error');
+                            shakeCard();
+                            return;
+                        }
+                        // Cria o novo usuário
+                        users[usuario] = { password: senha, createdAt: new Date().toISOString() };
+                        saveUsers(users);
+                        setLoading(false);
+                        showMessage('Conta criada com sucesso!', 'success');
+                        // Redireciona para a loja após criar a conta
+                        setTimeout(() => {
+                            redirectToStore(usuario);
+                        }, 1000);
+                    } else {
+                        // ===== LOGIN =====
+                        const user = users[usuario];
+                        if (!user || user.password !== senha) {
+                            setLoading(false);
+                            showMessage('Usuário ou senha incorretos.', 'error');
+                            shakeCard();
+                            return;
+                        }
+                        setLoading(false);
+                        showMessage('Login realizado com sucesso!', 'success');
+                        // Redireciona para a loja
+                        setTimeout(() => {
+                            redirectToStore(usuario);
+                        }, 1000);
+                    }
+                }, 600);
+            });
+
+            // ===== SHAKE KEYFRAMES =====
+            const styleSheet = document.createElement('style');
+            styleSheet.textContent = `
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    20% { transform: translateX(-10px); }
+                    40% { transform: translateX(10px); }
+                    60% { transform: translateX(-6px); }
+                    80% { transform: translateX(6px); }
+                }
+            `;
+            document.head.appendChild(styleSheet);
+
+            // ===== KEYBOARD: ENTER =====
+            passInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') form.dispatchEvent(new Event('submit'));
+            });
+            confirmInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') form.dispatchEvent(new Event('submit'));
+            });
+
+            // ===== FORGOT PASSWORD =====
+            forgotLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                showMessage('🔐 Para redefinir sua senha, entre em contato com o suporte.', 'success');
+            });
+
+            // ===== REMEMBER ME (localStorage) =====
+            if (localStorage.getItem('opal_remember') === 'true') {
+                rememberChk.checked = true;
+                userInput.value = localStorage.getItem('opal_user') || '';
+                if (userInput.value) userGroup.classList.add('focused');
+            }
+
+            rememberChk.addEventListener('change', function() {
+                if (this.checked) {
+                    localStorage.setItem('opal_remember', 'true');
+                    localStorage.setItem('opal_user', userInput.value);
+                } else {
+                    localStorage.removeItem('opal_remember');
+                    localStorage.removeItem('opal_user');
+                }
+            });
+
+            userInput.addEventListener('input', function() {
+                if (rememberChk.checked) {
+                    localStorage.setItem('opal_user', this.value);
+                }
+            });
+
+            // ===== INIT =====
+            console.log('✨ Opal & Jewelry — Login page ready (local storage auth)');
+
+        })();
+    </script>
+
+</body>
+</html>
